@@ -1,0 +1,107 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-video-text"
+version = "0.1.0"
+description = "Local-first desktop app that turns video speech into grounded, timestamped text."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "AI Video Text contributors" }]
+keywords = ["video", "transcription", "whisper", "desktop", "evidence"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Win32 (MS Windows)",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Video",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+  "PySide6>=6.8,<6.13",
+  "pydantic>=2.9,<3",
+  "httpx>=0.27,<1",
+  "platformdirs>=4.3,<5",
+  "yt-dlp>=2025.1.15",
+  "pypdf>=5.1,<7",
+  "python-docx>=1.1,<2",
+  "faster-whisper>=1.1,<2",
+]
+
+[project.optional-dependencies]
+cloud = ["openai>=1.50,<3"]
+dev = [
+  "pytest>=8.3,<10",
+  "pytest-qt>=4.4,<5",
+  "pytest-cov>=6,<8",
+  "ruff>=0.8,<1",
+  "mypy>=1.13,<2",
+  "PyInstaller>=6.11,<7",
+]
+
+[project.scripts]
+video-text = "video_text_app.integrations.cli.main:main"
+video-text-gui = "video_text_app.main:main"
+
+[project.gui-scripts]
+ai-video-text = "video_text_app.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/video_text_app"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/docs",
+  "/scripts",
+  "/packaging",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/LICENSE",
+]
+
+[tool.hatch.build]
+include = [
+  "/src/video_text_app/**/*.py",
+  "/src/video_text_app/**/*.qss",
+  "/src/video_text_app/**/*.json",
+  "/src/video_text_app/**/*.sql",
+  "/src/video_text_app/**/*.md",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "integration: slower tests that use ffmpeg or the local database",
+  "gui: tests that construct Qt widgets (QT_QPA_PLATFORM=offscreen)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
+ignore = ["E501", "B008", "RUF001", "RUF002", "RUF003", "SIM105"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011", "SIM117"]
+
+[tool.mypy]
+python_version = "3.11"
+check_untyped_defs = true
+ignore_missing_imports = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+files = ["src/video_text_app"]

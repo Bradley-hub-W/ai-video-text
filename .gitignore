@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+dist-wheel/
+*.spec.bak
+
+# Runtime data
+data/
+outputs/
+out/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+logs/
+models/
+*.log
+.env
+config.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

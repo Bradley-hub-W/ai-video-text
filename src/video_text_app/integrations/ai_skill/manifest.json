@@ -1,0 +1,71 @@
+{
+  "name": "ai-video-text",
+  "version": "0.1.0",
+  "description": "Local-first video transcription with timestamped, evidence-grounded extraction results.",
+  "transport": {
+    "type": "in_process",
+    "entrypoint": "video_text_app.integrations.ai_skill.skill:ExtractionSkill",
+    "network_listener": false,
+    "note": "The adapter calls the same application service as the desktop UI. Any external host must bind to loopback, use a short-lived token, and preserve user consent, quota and deletion policies."
+  },
+  "tools": [
+    {
+      "name": "create_extraction_task",
+      "description": "Create a video extraction task and return a task_id immediately.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "video_urls": {"type": "array", "items": {"type": "string"}},
+          "local_video_paths": {"type": "array", "items": {"type": "string"}},
+          "attachment_paths": {"type": "array", "items": {"type": "string"}},
+          "attachment_text": {"type": "string"},
+          "task_instruction": {"type": "string"},
+          "language": {"type": "string", "default": "auto"},
+          "output_formats": {"type": "array", "items": {"type": "string"}},
+          "include_timestamps": {"type": "boolean", "default": true},
+          "remove_ads": {"type": "boolean", "default": false}
+        }
+      }
+    },
+    {
+      "name": "get_extraction_task",
+      "description": "Get task status, progress and stage details.",
+      "input_schema": {
+        "type": "object",
+        "required": ["task_id"],
+        "properties": {"task_id": {"type": "string"}}
+      }
+    },
+    {
+      "name": "cancel_extraction_task",
+      "description": "Request cancellation of a running task.",
+      "input_schema": {
+        "type": "object",
+        "required": ["task_id"],
+        "properties": {"task_id": {"type": "string"}}
+      }
+    },
+    {
+      "name": "get_extraction_result",
+      "description": "Get the structured result with transcript, findings and evidence.",
+      "input_schema": {
+        "type": "object",
+        "required": ["task_id"],
+        "properties": {"task_id": {"type": "string"}}
+      }
+    },
+    {
+      "name": "export_extraction_result",
+      "description": "Export a completed result to JSON, Markdown, TXT, SRT, VTT or DOCX.",
+      "input_schema": {
+        "type": "object",
+        "required": ["task_id"],
+        "properties": {
+          "task_id": {"type": "string"},
+          "formats": {"type": "array", "items": {"type": "string"}},
+          "output_dir": {"type": "string"}
+        }
+      }
+    }
+  ]
+}
