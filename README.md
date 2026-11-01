@@ -78,6 +78,22 @@ with VideoTextClient() as client:
 
 更多见 [开发者接口](docs/api.md) 和 [AI Skill](src/video_text_app/integrations/ai_skill/SKILL.md)。
 
+### 5. 示例媒体与一键验证
+
+仓库内置一段 21 秒中文 TTS 示例视频和规则附件：
+
+- [examples/demo/demo.mp4](examples/demo/demo.mp4)
+- [examples/demo/brief.txt](examples/demo/brief.txt)
+- [示例使用说明](examples/demo/README.md)
+
+一键检查代码质量与确定性本地流水线：
+
+```powershell
+.\scripts\verify.ps1
+```
+
+本机已用真实 `faster-whisper tiny` 模型对示例视频跑通完整任务：8 个阶段全部成功，生成 Markdown/JSON 与时间戳证据。首次模型下载较慢时，可在启动前设置 `HF_ENDPOINT=https://hf-mirror.com`。
+
 ## 设计文档
 
 - [总体架构](docs/architecture/overview.md)
@@ -109,6 +125,12 @@ src/video_text_app/
 依赖方向：`UI / CLI / API / Skill → application → domain ← infrastructure`。UI 不直接下载视频或访问数据库；自动化接口不复制业务规则。
 
 ## 测试与质量
+
+```powershell
+.\scripts\verify.ps1
+```
+
+或分别执行：
 
 ```powershell
 ruff check src tests scripts

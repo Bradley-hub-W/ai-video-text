@@ -14,6 +14,14 @@
 
 ## 2. 运行
 
+一键验证：
+
+```powershell
+.\scripts\verify.ps1
+```
+
+或分别执行：
+
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ruff check src tests scripts
@@ -67,7 +75,7 @@ python scripts/smoke_core.py
 未覆盖/需人工或目标机：
 
 - 真实 YouTube/抖音/快手/西瓜/小红书网络下载（受平台策略、地域、网络影响）。
-- 真实 faster-whisper 模型质量/性能（首次下载、CUDA）。
+- 多模型/GPU 质量与性能矩阵；仅对 21 秒中文 TTS 示例做了 `tiny` CPU/int8 冒烟。
 - 真实 PDF 扫描件 OCR、说话人分离、翻译、云端 API。
 - macOS/Linux 安装包；安装器/卸载/代码签名/升级。
 - 大文件（>4 GB）和超长视频的实际吞吐。
@@ -113,6 +121,17 @@ ai-video-text.exe --transcribe-worker --help  -> worker argparse help
 offscreen GUI launch                         -> alive after 6s; SQLite migration logged
 ```
 
-FFmpeg 与模型未打入该产物；正式安装包需要按目标 OS 补齐资源与许可证。
+真实本地转写冒烟（21 秒中文 TTS 示例，`tiny`，CPU/int8）：
+
+```text
+VALIDATE/RESOLVE/DOWNLOAD/AUDIO/TRANSCRIBE/ATTACHMENTS/ANALYZE/GENERATE -> SUCCEEDED
+Status: COMPLETED
+Transcribe: 3.2s
+Exports: Markdown + JSON
+```
+
+`tiny` 会把“登录”识别成“登陆”等同音字，属于模型精度问题；这正好验证了系统不会伪造证据，而是只引用实际转写内容。
+
+FFmpeg 与模型未打入 Windows 产物；正式安装包需要按目标 OS 补齐资源与许可证。
 
 测试数量会随文档/实现演进变化，以 CI 输出为准。

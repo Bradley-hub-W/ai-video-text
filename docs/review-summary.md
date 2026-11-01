@@ -80,7 +80,8 @@ PyInstaller Windows onedir
 ## 已知限制
 
 - 真实社交平台下载未纳入 CI；平台策略变化可能导致适配器失效。
-- 真实 whisper 模型质量/性能、macOS/Linux 安装包、签名、安装器未在目标机验收。
+- 真实 whisper 模型已用 `tiny` + CPU/int8 对 21 秒中文 TTS 示例跑通；多模型/GPU/长视频质量矩阵未覆盖。
+- macOS/Linux 安装包、签名、安装器未在目标机验收。
 - 说话人分离、翻译、OCR/画面文字、云端转写/LLM、跨任务哈希缓存未实现。
 - FFmpeg 未默认打入 Windows 产物；发布前必须确定合规的 FFmpeg 分发方式。
 

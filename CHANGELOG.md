@@ -16,7 +16,8 @@
 - 结构化脱敏日志、7 天保留清理、中断恢复、路径/SSRF/大小/时长/磁盘配额。
 - Python API、CLI、AI Skill 薄适配器；共享同一应用服务。
 - PyInstaller spec、Windows/Unix 构建脚本、三平台 CI 骨架；Windows onedir 构建/启动冒烟通过。
-- 78 个单元/集成/UI 测试；Ruff、mypy 检查通过。
+- 真实 faster-whisper `tiny` + 21 秒中文 TTS 示例的本地端到端冒烟通过。
+- 78 个单元/集成/UI 测试；Ruff、format、mypy 检查通过。
 
 ### Known limitations
 
