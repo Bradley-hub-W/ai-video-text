@@ -217,7 +217,7 @@ class TranscriptionEngine(Protocol):
 | 云转写 | 实现 `TranscriptionEngine` | 密钥只从环境变量 |
 | 翻译/说话人分离 | 扩展 `TranscriptSegment` 与引擎能力 | 不支持的选项必须显式警告，不能静默丢弃 |
 | 新附件格式 | `DocumentParser` + registry | 保留位置；不得静默截断 |
-| LLM 关联 | 替换 `LocalGroundedAnalyzer` | 输出必须通过证据完整性校验：引文必须存在于片段/附件 |
+| LLM 关联 | `application/llm_analysis.py` + `infrastructure/llm/` | 模型只返回片段编号；引文由本地填充并通过证据完整性校验；失败回退本地规则 |
 | 服务器版 | 新 FastAPI 外壳 + 共享 application | 不复制业务逻辑 |
 | 浏览器 UI | 新前端 + 本机 loopback 服务 | 短期令牌、仅 loopback、不绕过授权/配额 |
 
@@ -242,7 +242,7 @@ class TranscriptionEngine(Protocol):
 ## 11. 已知边界
 
 - 第一版不包含 OCR、画面文字识别、真实说话人分离和翻译；UI 明确提示而非静默忽略。
-- 云端转写/LLM 只保留端口与集成位，未在当前构建中启用。
+- 云端文本分析已可选（OpenAI 兼容接口，Key 用 DPAPI 加密）；云端转写仍未实现。
 - 国内平台适配器通过 yt-dlp 的公开页面能力实现；平台策略变化可能使适配器失效，任务会返回可读错误并保留本地文件路径。
 - 跨任务视频哈希缓存、PDF/Notion/飞书导出为后续阶段。
 - 打包验收需要在 macOS/Linux 目标机补充。

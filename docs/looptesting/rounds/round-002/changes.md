@@ -1,0 +1,1 @@
+Fixed a false-success condition in scripts/verify.ps1: every native check must now return a valid zero exit code before the script can continue or print its success banner. The failure guard was verified with the inaccessible venv interpreter. Full verification remains blocked on sandbox access to Python 3.12.

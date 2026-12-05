@@ -1,0 +1,16 @@
+{
+  "run_id": "20261101-project-verification-round-003",
+  "commit": "19836702b92236d69c71cee7d0b89fe248e39f68",
+  "scope": "Post-fix regression and full test attempt with isolated Python 3.11 runtime",
+  "nodes": [
+    {"id":"ruff_lint","depends_on":[],"status":"BLOCKED","command":"python -m ruff check src tests scripts","exit_code":-1,"duration_ms":null,"artifacts":["verify.log"],"failure_class":"environment","reproduction":"The downloaded Ruff launcher did not execute successfully in the sandbox; no check output was produced."},
+    {"id":"ruff_format","depends_on":["ruff_lint"],"status":"BLOCKED","command":"python -m ruff format --check src tests scripts","exit_code":null,"duration_ms":null,"artifacts":["verify.log"],"failure_class":"environment","reproduction":"Blocked with Ruff launcher in the same isolated environment."},
+    {"id":"mypy","depends_on":["ruff_format"],"status":"PASSED","command":"python -m mypy src/video_text_app","exit_code":0,"duration_ms":null,"artifacts":["verify.log"],"failure_class":null,"reproduction":"Run with Python 3.11 and .test-prefix\\Lib\\site-packages on PYTHONPATH."},
+    {"id":"pytest_full","depends_on":["mypy"],"status":"FAILED","command":"python -m pytest -q","exit_code":1,"duration_ms":40360,"artifacts":["verify.log"],"failure_class":"environment","reproduction":"Run full suite with Python 3.11 isolated runtime; 7 Windows DPAPI cases fail because CryptProtectData returns error code 2, while 99 pass."},
+    {"id":"pytest_without_dpapi","depends_on":["pytest_full"],"status":"PASSED","command":"python -m pytest -q --ignore=tests/unit/test_secrets.py -k 'not profile_key_precedence'","exit_code":0,"duration_ms":38540,"artifacts":["verify.log"],"failure_class":null,"reproduction":"Same Python 3.11 isolated runtime; 97 passed, 1 deselected."},
+    {"id":"smoke_core","depends_on":["pytest_without_dpapi"],"status":"PASSED","command":"python scripts/smoke_core.py","exit_code":0,"duration_ms":null,"artifacts":["verify.log"],"failure_class":null,"reproduction":"Run with Python 3.11 and .test-prefix\\Lib\\site-packages on PYTHONPATH."},
+    {"id":"verify_harness_guard","depends_on":["smoke_core"],"status":"PASSED","command":"powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\verify.ps1","exit_code":1,"duration_ms":2119,"artifacts":["../round-002/verify.log"],"failure_class":null,"reproduction":"The configured Python 3.12 interpreter is inaccessible; the fixed script stops on the first check with exit 1 and does not print the success banner."}
+  ],
+  "blocking_failures": ["ruff_lint", "ruff_format", "pytest_full"],
+  "coverage_notes": ["Python 3.12 full verification passed in round 001 before the harness-only change.", "The 7 DPAPI failures are specific to the isolated Python 3.11 runtime and Windows user DPAPI call; do not change secret handling to mask this runtime condition.", "The escalation reviewer again returned HTTP 403 when access to the existing Python 3.12 interpreter was requested."]
+}

@@ -7,15 +7,42 @@ import os
 import shutil
 import sys
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from video_text_app.paths import RuntimePaths, build_paths, default_config_dir
+from video_text_app.security.secrets import ApiKeyStore, SecretStoreError
 from video_text_app.utils import atomic_write_json, parse_bool
 
 THEME_CHOICES = ("light", "dark", "system")
+
+
+class LlmProfile(BaseModel):
+    """One saved cloud-model configuration. Secrets live in the key store."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    profile_id: str = Field(min_length=1, max_length=48)
+    label: str = Field(default="", max_length=80)
+    provider: str = "deepseek"
+    base_url: str = ""
+    model: str = ""
+    timeout_seconds: int = Field(default=90, ge=10, le=600)
+    temperature: float = Field(default=0.2, ge=0.0, le=1.5)
+
+
+@dataclass(frozen=True)
+class LLMRuntime:
+    profile_id: str
+    label: str
+    provider: str
+    base_url: str
+    model: str
+    timeout_seconds: int
+    temperature: float
 
 
 class AppSettings(BaseModel):
@@ -33,6 +60,17 @@ class AppSettings(BaseModel):
     whisper_device: Literal["auto", "cpu", "cuda"] = "auto"
     whisper_compute_type: str = "int8"
     language_default: str = "auto"
+    # Content analysis: deterministic local rules, or an OpenAI-compatible model.
+    analysis_engine: Literal["local", "llm"] = "local"
+    llm_provider: str = "deepseek"
+    llm_base_url: str = "https://api.deepseek.com/v1"
+    llm_model: str = "deepseek-chat"
+    llm_timeout_seconds: int = Field(default=90, ge=10, le=600)
+    llm_temperature: float = Field(default=0.2, ge=0.0, le=1.5)
+    llm_max_input_chars: int = Field(default=24_000, ge=2_000, le=200_000)
+    # Saved configurations; exactly one is active at a time.
+    llm_profiles: list[LlmProfile] = Field(default_factory=list)
+    llm_active_profile: str = ""
     theme: Literal["light", "dark", "system"] = "system"
     max_concurrent_tasks: int = Field(default=2, ge=1, le=4)
     max_videos_per_task: int = Field(default=10, ge=1, le=50)
@@ -102,6 +140,7 @@ class AppSettings(BaseModel):
         return {
             "openai_api_key": bool(os.getenv("OPENAI_API_KEY")),
             "video_text_cloud_key": bool(os.getenv("VIDEO_TEXT_CLOUD_API_KEY")),
+            "llm_api_key": bool(os.getenv("VIDEO_TEXT_LLM_API_KEY") or os.getenv("OPENAI_API_KEY")),
         }
 
 
@@ -111,6 +150,13 @@ _ENV_MAP: dict[str, tuple[str, type]] = {
     "VIDEO_TEXT_WHISPER_MODEL": ("whisper_model", str),
     "VIDEO_TEXT_WHISPER_DEVICE": ("whisper_device", str),
     "VIDEO_TEXT_WHISPER_COMPUTE": ("whisper_compute_type", str),
+    "VIDEO_TEXT_ANALYSIS_ENGINE": ("analysis_engine", str),
+    "VIDEO_TEXT_LLM_PROVIDER": ("llm_provider", str),
+    "VIDEO_TEXT_LLM_BASE_URL": ("llm_base_url", str),
+    "VIDEO_TEXT_LLM_MODEL": ("llm_model", str),
+    "VIDEO_TEXT_LLM_TIMEOUT": ("llm_timeout_seconds", int),
+    "VIDEO_TEXT_LLM_TEMPERATURE": ("llm_temperature", float),
+    "VIDEO_TEXT_LLM_MAX_INPUT_CHARS": ("llm_max_input_chars", int),
     "VIDEO_TEXT_THEME": ("theme", str),
     "VIDEO_TEXT_MAX_CONCURRENT_TASKS": ("max_concurrent_tasks", int),
     "VIDEO_TEXT_MAX_VIDEOS": ("max_videos_per_task", int),
@@ -169,9 +215,21 @@ def apply_environment(settings: AppSettings, env: dict[str, str] | None = None) 
             continue
     if not updates:
         return settings
-    merged = settings.model_dump()
+    original = settings.model_dump()
+    merged = dict(original)
     merged.update(updates)
-    return AppSettings.model_validate(merged)
+    # A malformed override must not make the whole settings object unusable:
+    # drop only the fields the validator rejected, keeping prior values.
+    for _ in range(4):
+        try:
+            return AppSettings.model_validate(merged)
+        except ValidationError as exc:
+            rejected = {str(error["loc"][0]) for error in exc.errors() if error.get("loc")}
+            if not rejected:
+                break
+            for name in rejected:
+                merged[name] = original.get(name)
+    return settings
 
 
 class SettingsStore:
@@ -216,6 +274,93 @@ class SettingsStore:
 def build_runtime(settings: AppSettings, config_dir: Path | None = None) -> RuntimePaths:
     root = settings.data_root or os.getenv("VIDEO_TEXT_DATA_DIR")
     return build_paths(root, config_dir=config_dir)
+
+
+LLM_KEY_FILENAME = "llm_api_key.bin"
+
+
+def llm_key_store(config_dir: Path) -> ApiKeyStore:
+    """Return the encrypted key store for one config directory."""
+
+    return ApiKeyStore(Path(config_dir) / LLM_KEY_FILENAME)
+
+
+def resolve_llm_api_key(
+    config_dir: Path | None = None,
+    env: dict[str, str] | None = None,
+    profile_id: str | None = None,
+) -> str | None:
+    """Environment variables win over the encrypted local file.
+
+    A legacy single-key file is used as a fallback so upgrading keeps working.
+    """
+
+    source = os.environ if env is None else env
+    for name in ("VIDEO_TEXT_LLM_API_KEY", "OPENAI_API_KEY"):
+        value = (source.get(name) or "").strip()
+        if value:
+            return value
+    try:
+        keys = llm_key_store(config_dir or default_config_dir()).load_all()
+    except SecretStoreError:
+        return None
+    if profile_id and keys.get(profile_id):
+        return keys[profile_id]
+    if keys.get(""):
+        return keys[""]
+    values = list(dict.fromkeys(keys.values()))
+    return values[0] if len(values) == 1 else None
+
+
+def active_llm_profile(settings: AppSettings) -> LlmProfile | None:
+    if not settings.llm_profiles:
+        return None
+    for profile in settings.llm_profiles:
+        if profile.profile_id == settings.llm_active_profile:
+            return profile
+    return settings.llm_profiles[0]
+
+
+def llm_runtime(settings: AppSettings, env: dict[str, str] | None = None) -> LLMRuntime:
+    """Resolve the active profile, falling back to pre-profile settings.
+
+    Environment overrides for endpoint/model win over saved profiles, matching
+    the documented precedence used for the API key.
+    """
+
+    source = os.environ if env is None else env
+    env_base = (source.get("VIDEO_TEXT_LLM_BASE_URL") or "").strip()
+    env_model = (source.get("VIDEO_TEXT_LLM_MODEL") or "").strip()
+    if env_base or env_model:
+        return LLMRuntime(
+            profile_id="",
+            label=env_model or settings.llm_model,
+            provider=settings.llm_provider,
+            base_url=env_base or settings.llm_base_url,
+            model=env_model or settings.llm_model,
+            timeout_seconds=settings.llm_timeout_seconds,
+            temperature=settings.llm_temperature,
+        )
+    profile = active_llm_profile(settings)
+    if profile is None:
+        return LLMRuntime(
+            profile_id="",
+            label=settings.llm_model,
+            provider=settings.llm_provider,
+            base_url=settings.llm_base_url,
+            model=settings.llm_model,
+            timeout_seconds=settings.llm_timeout_seconds,
+            temperature=settings.llm_temperature,
+        )
+    return LLMRuntime(
+        profile_id=profile.profile_id,
+        label=profile.label or profile.model,
+        provider=profile.provider,
+        base_url=profile.base_url,
+        model=profile.model,
+        timeout_seconds=profile.timeout_seconds,
+        temperature=profile.temperature,
+    )
 
 
 def load_settings_and_paths(

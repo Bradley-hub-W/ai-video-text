@@ -341,6 +341,11 @@ class YouTubeAdapter(YtDlpAdapter):
         super().__init__(settings, name="youtube", platform=Platform.YOUTUBE)
 
 
+class BilibiliAdapter(YtDlpAdapter):
+    def __init__(self, settings) -> None:
+        super().__init__(settings, name="bilibili", platform=Platform.BILIBILI)
+
+
 class DouyinAdapter(YtDlpAdapter):
     def __init__(self, settings) -> None:
         super().__init__(settings, name="douyin", platform=Platform.DOUYIN)

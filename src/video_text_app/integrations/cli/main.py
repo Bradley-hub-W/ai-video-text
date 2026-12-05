@@ -63,6 +63,7 @@ def _build_extract_payload(args: argparse.Namespace) -> dict[str, Any]:
         "summarize": not args.no_summarize,
         "remove_ads": args.remove_ads,
         "max_duration_seconds": args.max_duration,
+        "analysis_engine": getattr(args, "analysis_engine", "auto"),
     }
     if args.mode and args.mode != "auto":
         options["output_mode"] = args.mode
@@ -409,6 +410,12 @@ def build_parser() -> argparse.ArgumentParser:
         target.add_argument("--translate-to", default=None)
         target.add_argument("--speaker-diarization", action="store_true")
         target.add_argument("--remove-ads", action="store_true")
+        target.add_argument(
+            "--analysis-engine",
+            choices=["auto", "local", "llm"],
+            default="auto",
+            help="内容分析引擎：跟随设置、本地规则或已配置的云端大模型",
+        )
         target.add_argument("--no-timestamps", action="store_true")
         target.add_argument("--no-summarize", action="store_true")
         target.add_argument("--request-id", default=None)

@@ -1,0 +1,1 @@
+No product source change was made. The isolated Python 3.11 run exposed a Windows DPAPI environment failure; the original Python 3.12 run passed all 106 tests. Lint/format launchers were not usable in the sandbox.

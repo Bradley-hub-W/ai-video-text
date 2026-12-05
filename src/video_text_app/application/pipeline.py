@@ -10,7 +10,8 @@ from pathlib import Path
 
 from video_text_app.application.analysis import LocalGroundedAnalyzer
 from video_text_app.application.events import EventBus
-from video_text_app.config import AppSettings
+from video_text_app.application.llm_analysis import LLMAnalyzer
+from video_text_app.config import AppSettings, llm_runtime, resolve_llm_api_key
 from video_text_app.domain.constants import SCHEMA_VERSION
 from video_text_app.domain.errors import AppError, ErrorCode, TaskCancelled, as_app_error
 from video_text_app.domain.models import (
@@ -42,6 +43,7 @@ from video_text_app.export.service import ExportService
 from video_text_app.infrastructure.adapters.registry import AdapterRegistry
 from video_text_app.infrastructure.database.repository import TaskRepository
 from video_text_app.infrastructure.ffmpeg.media import MediaInfo, MediaService
+from video_text_app.infrastructure.llm.client import ChatClient
 from video_text_app.infrastructure.parsers.base import (
     build_chunks,
     line_index,
@@ -55,6 +57,12 @@ from video_text_app.paths import RuntimePaths
 from video_text_app.utils import new_id, sha256_file, utc_now
 
 logger = get_logger(__name__)
+
+
+def _is_local_endpoint(base_url: str) -> bool:
+    host = base_url.split("//", 1)[-1].split("/", 1)[0].lower()
+    return host.startswith(("localhost", "127.0.0.1", "[::1]"))
+
 
 STAGE_WEIGHTS: dict[StageName, int] = {
     StageName.VALIDATE: 4,
@@ -114,7 +122,7 @@ class ExtractionPipeline:
         self.media = MediaService(settings)
         self.adapters = AdapterRegistry(settings)
         self.parsers = AttachmentParserRegistry(settings)
-        self.analyzer = LocalGroundedAnalyzer()
+        self.analyzer: LocalGroundedAnalyzer | LLMAnalyzer = LocalGroundedAnalyzer()
         self.exporter = ExportService(repository, storage)
 
         self.task: TaskRecord | None = None
@@ -141,6 +149,7 @@ class ExtractionPipeline:
             self.settings.max_video_duration_seconds,
             self.task.request.options.max_duration_seconds,
         )
+        self._configure_analyzer()
         self._prepare_base_sources()
         actions = [
             (StageName.VALIDATE, self._do_validate),
@@ -177,6 +186,44 @@ class ExtractionPipeline:
         return self.task
 
     # ------------------------------------------------------------- preparation
+    def _configure_analyzer(self) -> None:
+        """Pick local rules or the configured OpenAI-compatible model."""
+
+        assert self.task is not None
+        requested = self.task.request.options.analysis_engine
+        engine = self.settings.analysis_engine if requested == "auto" else requested
+        if engine != "llm":
+            self.analyzer = LocalGroundedAnalyzer()
+            return
+        runtime = llm_runtime(self.settings)
+        base_url = runtime.base_url.strip()
+        model = runtime.model.strip()
+        if not base_url or not model:
+            self._task_warnings.append("云端分析模型缺少接口地址或模型名，本次改用本地规则分析。")
+            self.analyzer = LocalGroundedAnalyzer()
+            return
+        api_key = resolve_llm_api_key(self.paths.config_dir, profile_id=runtime.profile_id)
+        client = ChatClient(
+            base_url=base_url,
+            model=model,
+            api_key=api_key,
+            timeout_seconds=float(runtime.timeout_seconds),
+            temperature=runtime.temperature,
+        )
+        self.analyzer = LLMAnalyzer(
+            client,
+            model_label=model,
+            max_input_chars=self.settings.llm_max_input_chars,
+        )
+        self._task_warnings.append(
+            f"关联分析使用云端模型 {runtime.label}（{model}）；语音转写仍在本机完成，"
+            "上传给模型的只有转写文本与附件片段。"
+        )
+        if not api_key and not _is_local_endpoint(base_url):
+            self._task_warnings.append(
+                "未检测到 API Key，模型服务可能拒绝请求；失败时会自动回退本地规则分析。"
+            )
+
     def _prepare_base_sources(self) -> None:
         assert self.task is not None
         index = 0

@@ -37,9 +37,9 @@ QFrame#DropZone[dragActive="true"] {
     background: @accent_soft;
     border: 1px solid @accent;
 }
-QLabel[role="h1"] { font-size: 30px; font-weight: 700; letter-spacing: -0.4px; }
-QLabel[role="h2"] { font-size: 20px; font-weight: 700; }
-QLabel[role="h3"] { font-size: 16px; font-weight: 650; }
+QLabel[role="h1"] { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; }
+QLabel[role="h2"] { font-size: 18px; font-weight: 700; }
+QLabel[role="h3"] { font-size: 15px; font-weight: 650; }
 QLabel[role="muted"] { color: @text_secondary; }
 QLabel[role="caption"] { color: @text_muted; font-size: 12px; }
 QLabel[role="eyebrow"] { color: @accent; font-size: 12px; font-weight: 700; letter-spacing: 0.7px; }
@@ -74,6 +74,17 @@ QLabel#Guard {
     background: @warning_bg; color: @text_secondary;
     border: 1px solid @border; border-radius: @radius_md;
     padding: 10px 12px; font-size: 12px;
+}
+QLabel#ModelBanner {
+    background: @surface_2; color: @text_secondary;
+    border: 1px solid @border; border-radius: 8px;
+    padding: 9px 12px; font-size: 12px;
+}
+QLabel#ModelBanner[tone="ok"] {
+    background: @success_bg; color: @success; border-color: transparent;
+}
+QLabel#ModelBanner[tone="warn"] {
+    background: @warning_bg; color: @warning; border-color: transparent;
 }
 QLabel#Toast {
     background: @text; color: @surface; border-radius: @radius_md;
@@ -133,7 +144,7 @@ QPushButton[role="icon"] {
     color: @text_secondary;
 }
 QPushButton[role="icon"]:hover { background: @surface_2; color: @text; }
-QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QSpinBox {
+QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QSpinBox, QDoubleSpinBox {
     background: @input_bg;
     border: 1px solid @border;
     border-radius: 8px;
@@ -141,29 +152,37 @@ QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QSpinBox {
     selection-background-color: @accent;
     selection-color: @on_accent;
 }
-QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QComboBox:focus, QSpinBox:focus {
+QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
     border: 2px solid @focus; padding: 7px 9px;
 }
 QLineEdit:disabled, QTextEdit:disabled, QPlainTextEdit:disabled, QComboBox:disabled {
     color: @text_muted; background: @surface_2;
+}
+QComboBox { padding-right: 26px; }
+QComboBox::drop-down {
+    subcontrol-origin: padding; subcontrol-position: center right;
+    width: 24px; border: none; background: transparent;
 }
 QLineEdit[search="true"] { padding-left: 30px; }
 QComboBox QAbstractItemView {
     background: @surface; border: 1px solid @border; border-radius: 8px;
     selection-background-color: @accent_soft; selection-color: @text; padding: 4px;
 }
-QSpinBox::up-button, QSpinBox::down-button { width: 18px; border: none; }
+QSpinBox::up-button, QSpinBox::down-button,
+QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
+    width: 0; height: 0; border: none; background: transparent;
+}
 QCheckBox { spacing: 8px; color: @text; min-height: 32px; }
 QCheckBox:disabled { color: @text_muted; }
 QCheckBox:focus { color: @link; }
 QRadioButton { spacing: 8px; }
 QScrollArea { border: none; background: transparent; }
 QScrollArea > QWidget > QWidget { background: transparent; }
-QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
-QScrollBar::handle:vertical { background: @scrollbar; min-height: 28px; border-radius: 4px; }
+QScrollBar:vertical { background: transparent; width: 12px; margin: 2px 2px 2px 4px; }
+QScrollBar::handle:vertical { background: @scrollbar; min-height: 32px; border-radius: 5px; }
 QScrollBar::handle:vertical:hover { background: @scrollbar_hover; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }
+QScrollBar:horizontal { background: transparent; height: 12px; margin: 4px 2px 2px 2px; }
 QScrollBar::handle:horizontal { background: @scrollbar; min-width: 28px; border-radius: 4px; }
 QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
 QTableWidget, QTableView {
@@ -173,7 +192,7 @@ QTableWidget, QTableView {
     selection-color: @text; outline: none;
 }
 QTableWidget:focus, QTableView:focus { border: 2px solid @focus; }
-QTableWidget::item, QTableView::item { padding: 7px 8px; border: none; }
+QTableWidget::item, QTableView::item { padding: 9px 10px; border: none; }
 QTableWidget::item:selected, QTableView::item:selected { background: @selection_bg; color: @text; }
 QHeaderView::section {
     background: @surface_2; color: @text_secondary;

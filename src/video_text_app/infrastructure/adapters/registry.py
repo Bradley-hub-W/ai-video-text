@@ -7,6 +7,7 @@ from video_text_app.domain.states import Platform
 from video_text_app.infrastructure.adapters.base import BaseAdapter
 from video_text_app.infrastructure.adapters.direct import DirectFileAdapter
 from video_text_app.infrastructure.adapters.ytdlp import (
+    BilibiliAdapter,
     DouyinAdapter,
     GenericAdapter,
     KuaishouAdapter,
@@ -21,6 +22,7 @@ class AdapterRegistry:
         self.settings = settings
         self._specific: list[BaseAdapter] = [
             YouTubeAdapter(settings),
+            BilibiliAdapter(settings),
             DouyinAdapter(settings),
             KuaishouAdapter(settings),
             XiguaAdapter(settings),

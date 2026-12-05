@@ -27,7 +27,16 @@ def test_cli_parser_extract() -> None:
     assert args.attachment == ["brief.pdf"]
     assert args.format == "markdown,srt"
     assert args.output == "out"
+    assert args.analysis_engine == "auto"
     assert callable(args.func)
+
+
+def test_cli_parser_analysis_engine() -> None:
+    parser = build_parser()
+    args = parser.parse_args(
+        ["extract", "--url", "https://example.com/v", "--analysis-engine", "llm"]
+    )
+    assert args.analysis_engine == "llm"
 
 
 def test_cli_parser_batch_defaults() -> None:

@@ -24,6 +24,7 @@ _PLATFORM_HOSTS: tuple[tuple[Platform, tuple[str, ...]], ...] = (
         Platform.YOUTUBE,
         ("youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com"),
     ),
+    (Platform.BILIBILI, ("bilibili.com", "www.bilibili.com", "b23.tv", "m.bilibili.com")),
     (Platform.DOUYIN, ("douyin.com", "www.douyin.com", "v.douyin.com", "iesdouyin.com")),
     (Platform.KUAISHOU, ("kuaishou.com", "www.kuaishou.com", "v.kuaishou.com", "gifshow.com")),
     (Platform.XIGUA, ("xigua.com", "www.xigua.com", "ixigua.com", "m.ixigua.com")),

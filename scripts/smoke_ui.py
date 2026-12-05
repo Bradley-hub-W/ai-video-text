@@ -117,7 +117,7 @@ def main() -> None:
             theme="light",
             max_video_duration_seconds=60,
         )
-        paths = build_paths(settings.data_root)
+        paths = build_paths(settings.data_root, root / "config")
         store = SettingsStore(root / "config")
         store.save(settings)
         app = QApplication([])
@@ -179,6 +179,9 @@ def main() -> None:
         theme.apply("dark")
         app.processEvents()
         reader.grab().save(str(output / "reader-dark.png"))
+        window.set_page(3)
+        app.processEvents()
+        window.grab().save(str(output / "settings-dark.png"))
         window.set_page(1)
         window.tasks_page.refresh()
         app.processEvents()

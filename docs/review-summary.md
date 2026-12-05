@@ -22,10 +22,10 @@
 ### 自动化测试
 
 ```text
-pytest -q                    -> 78 passed
+pytest -q                    -> 106 passed
 ruff check src tests scripts -> All checks passed
-ruff format --check          -> 92 files already formatted
-mypy src/video_text_app      -> Success: no issues found in 72 source files
+ruff format --check          -> 100 files already formatted
+mypy src/video_text_app      -> Success: no issues found in 77 source files
 uv lock --check              -> consistent
 ```
 
@@ -82,7 +82,7 @@ PyInstaller Windows onedir
 - 真实社交平台下载未纳入 CI；平台策略变化可能导致适配器失效。
 - 真实 whisper 模型已用 `tiny` + CPU/int8 对 21 秒中文 TTS 示例跑通；多模型/GPU/长视频质量矩阵未覆盖。
 - macOS/Linux 安装包、签名、安装器未在目标机验收。
-- 说话人分离、翻译、OCR/画面文字、云端转写/LLM、跨任务哈希缓存未实现。
+- 说话人分离、翻译、OCR/画面文字、云端转写、跨任务哈希缓存未实现；云端文本分析可选接入。
 - FFmpeg 未默认打入 Windows 产物；发布前必须确定合规的 FFmpeg 分发方式。
 
 ## 提交门禁

@@ -196,6 +196,7 @@ class MainWindow(QMainWindow):
     def _connect(self) -> None:
         self.new_task_page.task_created.connect(self._on_task_created)
         self.new_task_page.compliance_changed.connect(self._ack_compliance)
+        self.new_task_page.settings_requested.connect(lambda: self.set_page(3))
         self.tasks_page.task_open.connect(self.open_task)
         self.tasks_page.result_open.connect(self.open_result)
         self.tasks_page.new_task_requested.connect(lambda: self.set_page(0))
@@ -277,6 +278,7 @@ class MainWindow(QMainWindow):
 
     def _settings_saved(self) -> None:
         self.new_task_page.set_compliance_acknowledged(self.settings.compliance_acknowledged)
+        self.new_task_page.refresh_model_summary()
         self.library_page.refresh()
         self._update_window_title()
 
@@ -395,6 +397,7 @@ class MainWindow(QMainWindow):
                 event.ignore()
                 return
         self._qt_settings.setValue("window/geometry", self.saveGeometry())
+        self.settings_page.shutdown()
         self._bridge.close()
         for reader in list(self._readers):
             reader.close()

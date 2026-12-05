@@ -1,6 +1,6 @@
 {
   "name": "ai-video-text",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local-first video transcription with timestamped, evidence-grounded extraction results.",
   "transport": {
     "type": "in_process",
@@ -23,7 +23,8 @@
           "language": {"type": "string", "default": "auto"},
           "output_formats": {"type": "array", "items": {"type": "string"}},
           "include_timestamps": {"type": "boolean", "default": true},
-          "remove_ads": {"type": "boolean", "default": false}
+          "remove_ads": {"type": "boolean", "default": false},
+          "analysis_engine": {"type": "string", "enum": ["auto", "local", "llm"], "default": "auto"}
         }
       }
     },

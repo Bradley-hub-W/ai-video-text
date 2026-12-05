@@ -9,11 +9,12 @@
 - **一个任务组合多种输入**：公开视频链接、本地视频、附件与文字说明。
 - **平台适配器**：YouTube、抖音、快手、西瓜视频、小红书、直链与通用公开页面；遇到登录、验证码、DRM、地域限制时停止并说明原因，不绕过访问控制。
 - **本地转写**：FFmpeg 音频提取/分片 + faster-whisper 独立进程；支持取消、超时、检查点与重试。
+- **可选云端分析模型**：本地规则引擎负责离线抽取；也可在设置中接入任意 OpenAI 兼容大模型（DeepSeek、OpenAI、通义千问、智谱 GLM、Ollama 等），用于真正的摘要、问答与要点归纳。可保存多条配置但同一时刻只用一条，API Key 用 Windows DPAPI 按当前用户加密保存在本机。
 - **附件关联**：TXT/MD/PDF/DOCX/JSON/CSV；保留页码、段落、行号、JSON 路径；关键词、问答、摘要、结构化笔记、脚本、对照分析。
 - **证据可追溯**：每条结论都引用视频时间戳或附件位置；证据引文必须与原文一致；没有证据时明确“未找到”。
 - **三栏结果阅读器**：搜索、高亮、编辑并保存修订、重点标记、复制引用、时间戳定位、导出。
 - **导出**：JSON、Markdown、TXT、SRT、WebVTT、DOCX。
-- **本地优先与隐私**：7 天保留、结构化脱敏日志、SSRF/路径/大小/时长/磁盘配额、密钥只从环境变量读取。
+- **本地优先与隐私**：7 天保留、结构化脱敏日志、SSRF/路径/大小/时长/磁盘配额；云端分析默认关闭，只发送文本。
 - **自动化接口**：Python API、`video-text` CLI、可选 AI Skill，全部复用同一应用服务。
 
 ![任务列表](docs/screenshots/tasks.png)
@@ -49,6 +50,12 @@ video-text-gui
 ### 2. 首次运行
 
 本地转写首次使用某模型时需要下载（默认 `small`）。不希望等待可先改用 `tiny`/`base`，或预置模型目录。之后可离线转写。
+
+不想只看「原文摘句」、需要真正的摘要与问答时，打开 **设置 → 模型与 API**：选择分析引擎为「云端大模型」，挑选供应商（或自定义 Base URL），填入模型名与 API Key，点「保存并测试连接」即可。可以「新建」多条配置（不同供应商/模型/Key），但同一时刻只有一条「当前使用」。Key 用 Windows DPAPI 加密保存，不写入 `config.json`、结果或日志。
+
+新建任务时**只有视频来源是必填**：一个链接或一个本地视频即可开始；附件、任务说明、输出格式全部可选，输出格式不勾选时自动使用 JSON + Markdown。
+
+![模型与 API](docs/screenshots/settings.png)
 
 ### 3. CLI
 
@@ -143,9 +150,9 @@ pytest -q
 
 ```text
 ruff:   All checks passed
-format: 92 files already formatted
-mypy:   Success: no issues found in 72 source files
-pytest: 78 passed
+format: 100 files already formatted
+mypy:   Success: no issues found in 77 source files
+pytest: 106 passed
 ```
 
 UI 截图可离线生成：
@@ -170,17 +177,18 @@ Windows 打包冒烟：`dist\ai-video-text\ai-video-text.exe --version`、`--tra
 - 不自动发布到第三方平台；不把推断伪装成视频原话。
 - 不默认永久保存原视频；任务数据默认 7 天保留，可配置。
 - 本地视频原文件不被复制、修改或删除。
-- 密钥只从环境变量读取，不写入源码、数据库、结果或日志；URL 查询参数/Cookie/Token 脱敏。
+- 密钥可来自环境变量（`VIDEO_TEXT_LLM_API_KEY` / `OPENAI_API_KEY`）或设置页；保存到本机时使用 Windows DPAPI 加密，不写入源码、数据库、结果或日志；URL 查询参数/Cookie/Token 脱敏。
 - 导出路径对自动化调用默认受限；桌面/CLI 的显式用户选择才允许外部目录。
 
 ## 当前状态
 
-v0.1 是**可运行的 MVP 基线**，不是完整商业发行版：
+v0.2 在 v0.1 的本地骨架上补齐了模型选择与 API 接入：
 
 - 桌面、CLI、API、Skill 已打通；本地视频/直链/通用页面路径完成。
+- 转写仍完全本地；内容分析可选本地规则或云端大模型，云端只上传文本，失败自动回退并在结果中说明。
 - Windows onedir 包已构建并通过启动冒烟；安装器、签名和 macOS/Linux 目标机验收待补。
 - 真实平台下载未纳入 CI；平台策略变化可能导致适配器失效。
-- 说话人分离、翻译、OCR/画面文字、云端转写/LLM 未启用；界面会明确提示，而不是静默丢弃。
+- 云端转写、说话人分离、翻译、OCR/画面文字未启用；界面会明确提示，而不是静默丢弃。
 - 跨任务内容哈希缓存、PDF/Notion/飞书导出列入后续路线。
 
 ## License

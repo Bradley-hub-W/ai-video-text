@@ -71,12 +71,14 @@ python scripts/smoke_core.py
 - Python API、AI Skill 薄适配。
 - 主窗口页面、结果库、任务列表、阅读器搜索/编辑/重点/窄屏、主题。
 - 日志脱敏、主题对比度、进程超时/取消、适配器错误映射、CLI 参数。
+- 云端分析器的片段引用、证据校验、坏 JSON/网络失败回退；DPAPI 密钥存取与清除；LLM 配置项。
+- 多条模型配置的增删切换、单选用、每配置独立 Key；旧单 Key 文件兼容；选填字段与格式回退。
 
 未覆盖/需人工或目标机：
 
 - 真实 YouTube/抖音/快手/西瓜/小红书网络下载（受平台策略、地域、网络影响）。
 - 多模型/GPU 质量与性能矩阵；仅对 21 秒中文 TTS 示例做了 `tiny` CPU/int8 冒烟。
-- 真实 PDF 扫描件 OCR、说话人分离、翻译、云端 API。
+- 真实 PDF 扫描件 OCR、说话人分离、翻译、真实云端 API 调用（当前只用本地 mock 服务验证协议）。
 - macOS/Linux 安装包；安装器/卸载/代码签名/升级。
 - 大文件（>4 GB）和超长视频的实际吞吐。
 - 多用户/服务器/浏览器形态（不在第一版范围）。
@@ -108,9 +110,9 @@ python scripts/smoke_core.py
 
 ```text
 ruff check src tests scripts  -> All checks passed
-ruff format --check          -> 92 files already formatted
-mypy src/video_text_app      -> Success: no issues found in 72 source files
-pytest -q                    -> 78 passed
+ruff format --check          -> 100 files already formatted
+mypy src/video_text_app      -> Success: no issues found in 77 source files
+pytest -q                    -> 106 passed
 ```
 
 打包冒烟（Windows onedir，PyInstaller 6.22.3，约 503 MB）：

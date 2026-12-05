@@ -120,7 +120,7 @@ def format_text(fmt: str) -> str:
 
 class Card(QFrame):
     def __init__(
-        self, parent: QWidget | None = None, *, padding: int = 20, spacing: int = 14
+        self, parent: QWidget | None = None, *, padding: int = 18, spacing: int = 12
     ) -> None:
         super().__init__(parent)
         self.setProperty("card", True)
@@ -154,6 +154,7 @@ class PageHeader(QWidget):
         title_label.setAccessibleName(title)
         root.addWidget(title_label)
         self.subtitle_label = make_label(subtitle, role="muted", word_wrap=True)
+        self.subtitle_label.setMaximumWidth(860)
         self.subtitle_label.setVisible(bool(subtitle))
         root.addWidget(self.subtitle_label)
 

@@ -274,4 +274,4 @@ with ExtractionSkill() as skill:
 | `VIDEO_TEXT_EXPORT_ROOTS` | 空 | 自动化导出额外允许根目录（`os.pathsep` 分隔） |
 | `VIDEO_TEXT_LOG_LEVEL` | `INFO` | 日志级别 |
 
-API 密钥（如未来启用云端能力）只读取环境变量，不写入配置、数据库、结果或日志。当前版本未实现云端转写/LLM，因此不会要求密钥。
+云端分析模型通过设置页或环境变量配置：`VIDEO_TEXT_ANALYSIS_ENGINE`（`local`/`llm`）、`VIDEO_TEXT_LLM_BASE_URL`、`VIDEO_TEXT_LLM_MODEL`、`VIDEO_TEXT_LLM_API_KEY`。设置页可保存多条 `llm_profiles` 并用 `llm_active_profile` 单选当前使用的一条；API Key 按配置 id 存入同一个 DPAPI 加密文件，不写入 `config.json`、数据库、结果或日志；环境变量优先。云端转写仍未实现。

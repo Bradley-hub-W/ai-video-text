@@ -40,3 +40,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Local test environments
+.test-prefix/
+.test-site-packages/

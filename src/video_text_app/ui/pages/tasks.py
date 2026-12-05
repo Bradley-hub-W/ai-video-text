@@ -453,17 +453,18 @@ def _badge_cell(badge: QLabel) -> QWidget:
 def _progress_cell(task: TaskRecord) -> QWidget:
     host = QWidget()
     layout = QHBoxLayout(host)
-    layout.setContentsMargins(8, 0, 8, 0)
-    layout.setSpacing(8)
+    layout.setContentsMargins(2, 0, 2, 0)
+    layout.setSpacing(6)
     bar = QProgressBar()
     bar.setRange(0, 100)
     bar.setValue(round(task.progress))
     bar.setTextVisible(False)
-    bar.setFixedWidth(68)
+    bar.setFixedWidth(62)
     bar.setAccessibleName(f"任务进度 {task.progress:.0f}%")
     layout.addWidget(bar)
     label = make_label(f"{task.progress:.0f}%", role="caption")
-    label.setFixedWidth(38)
+    label.setFixedWidth(34)
+    label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
     layout.addWidget(label)
     return host
 

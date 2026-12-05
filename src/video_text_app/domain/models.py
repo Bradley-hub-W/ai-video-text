@@ -52,6 +52,9 @@ class ExtractionOptions(StrictRequestSchema):
     remove_ads: bool = False
     max_duration_seconds: int = Field(default=7200, ge=30, le=86_400)
     output_mode: OutputMode | None = None
+    # "auto" follows the app setting; "local" forces deterministic rules;
+    # "llm" requests the configured OpenAI-compatible model (falls back locally).
+    analysis_engine: Literal["auto", "local", "llm"] = "auto"
 
     @field_validator("translate_to")
     @classmethod

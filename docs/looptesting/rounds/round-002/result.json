@@ -1,0 +1,11 @@
+{
+  "run_id": "20261101-project-verification-round-002",
+  "commit": "19836702b92236d69c71cee7d0b89fe248e39f68",
+  "scope": "Post-fix verification and false-success regression",
+  "nodes": [
+    {"id":"verify_harness_failure_guard","depends_on":[],"status":"PASSED","command":"powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\verify.ps1","exit_code":1,"duration_ms":2119,"artifacts":["verify.log"],"failure_class":null,"reproduction":"Run the verification script with the existing inaccessible Python 3.12 venv interpreter; expect a non-zero exit and no success banner."},
+    {"id":"full_verification","depends_on":["verify_harness_failure_guard"],"status":"BLOCKED","command":"powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\verify.ps1","exit_code":null,"duration_ms":null,"artifacts":["verify.log"],"failure_class":"environment","reproduction":"The host cannot launch C:\\Users\\wb\\AppData\\Local\\Programs\\Python\\Python312\\python.exe inside the sandbox. The approved escalation reviewer failed with 403, so the final full rerun was not executed."}
+  ],
+  "blocking_failures": ["full_verification"],
+  "coverage_notes": ["The source suite passed in round 001 before the PowerShell harness guard was fixed. The guard regression was verified in round 002.", "No claim of two consecutive complete full-suite passes is made."]
+}

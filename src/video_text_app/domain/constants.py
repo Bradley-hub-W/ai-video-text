@@ -34,6 +34,7 @@ FORMAT_LABELS = {
 
 PLATFORM_LABELS = {
     "youtube": "YouTube",
+    "bilibili": "哔哩哔哩",
     "douyin": "抖音",
     "kuaishou": "快手",
     "xigua": "西瓜视频",

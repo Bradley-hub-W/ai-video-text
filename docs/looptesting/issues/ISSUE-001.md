@@ -1,0 +1,13 @@
+# ISSUE-001
+- severity: P2
+- status: VERIFIED
+- first_seen_round: 1
+- last_seen_round: 3
+- reproduction: `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1` while `.venv\Scripts\python.exe` points to an inaccessible Python installation
+- expected: the verification script stops and returns a non-zero exit code when a check cannot start or fails
+- actual: the script printed process-launch errors for each check and still printed `All verification checks passed.` with exit code 0
+- evidence: round-001 full check passed in the approved test run; the broken-interpreter path reproduced the false success before the fix. After the fix, the same command stops at Ruff lint with exit code 1 and does not print the success message.
+- suspected_files: `scripts/verify.ps1`
+- fix: added `Invoke-Check` to fail immediately if a native check returns a non-zero or missing exit code
+- regression: reran `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1` against the inaccessible interpreter; it returned exit code 1 at the first check as expected
+- history: VERIFIED after the repaired failure path returned non-zero. Python 3.12 rerun remains blocked by sandbox access and automatic approval service failure (403); Python 3.11 confirmed the same fail-fast behavior.

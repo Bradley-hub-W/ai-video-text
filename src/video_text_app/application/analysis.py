@@ -43,7 +43,7 @@ _NUMBER_CN = {
     "十": 10,
 }
 _COUNT_RE = re.compile(r"([0-9]+|[一二三四五六七八九十])\s*(?:个|条|点)")
-_AD_RE = re.compile(
+AD_MARKERS = re.compile(
     r"关注|点赞|订阅|转发|评论|小黄车|购物车|下单|优惠|折扣|领券|广告|赞助|"
     r"商务合作|加微信|链接在|购买|商城|直播间|粉丝团|一键三连|投币|收藏"
 )
@@ -137,7 +137,7 @@ class LocalGroundedAnalyzer:
         segments = list(transcript.segments)
         ads_filtered = 0
         if remove_ads:
-            kept = [segment for segment in segments if not _AD_RE.search(segment.text)]
+            kept = [segment for segment in segments if not AD_MARKERS.search(segment.text)]
             ads_filtered = len(segments) - len(kept)
             segments = kept
             if ads_filtered:
@@ -190,7 +190,7 @@ class LocalGroundedAnalyzer:
             findings = self._custom_findings(context)
 
         findings = findings[:max_findings]
-        _validate_evidence(findings, segments, context.documents, warnings)
+        validate_evidence(findings, segments, context.documents, warnings)
         return findings
 
     # --------------------------------------------------------------- summary
@@ -642,7 +642,7 @@ def _average_confidence(segments: list[TranscriptSegment]) -> float | None:
     return round(sum(values) / len(values), 3)
 
 
-def _validate_evidence(
+def validate_evidence(
     findings: list[Finding],
     segments: list[TranscriptSegment],
     documents: list[ParsedDocument],

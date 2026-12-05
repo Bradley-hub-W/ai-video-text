@@ -46,6 +46,7 @@ class Platform(StrEnum):
     DOUYIN = "douyin"
     KUAISHOU = "kuaishou"
     YOUTUBE = "youtube"
+    BILIBILI = "bilibili"
     XIGUA = "xigua"
     DIRECT_FILE = "direct_file"
     LOCAL_FILE = "local_file"

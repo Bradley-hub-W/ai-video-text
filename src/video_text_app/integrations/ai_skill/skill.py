@@ -17,7 +17,7 @@ from video_text_app.domain.states import OutputFormat
 
 class ExtractionSkill:
     name = "ai-video-text"
-    version = "0.1.0"
+    version = "0.2.0"
 
     def __init__(self, client: VideoTextClient | None = None) -> None:
         self._owns_client = client is None
@@ -36,6 +36,7 @@ class ExtractionSkill:
         output_formats: list[str] | None = None,
         include_timestamps: bool = True,
         remove_ads: bool = False,
+        analysis_engine: str = "auto",
     ) -> dict[str, Any]:
         try:
             request = ExtractionRequest.model_validate(
@@ -51,6 +52,7 @@ class ExtractionSkill:
                     "options": {
                         "include_timestamps": include_timestamps,
                         "remove_ads": remove_ads,
+                        "analysis_engine": analysis_engine,
                     },
                 }
             )
