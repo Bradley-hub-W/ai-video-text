@@ -5,36 +5,28 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QKeySequence
+from PySide6.QtCore import QTimer, Signal
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QCheckBox,
     QComboBox,
     QFrame,
     QGridLayout,
     QHBoxLayout,
     QPlainTextEdit,
     QPushButton,
-    QShortcut,
     QVBoxLayout,
     QWidget,
 )
 
 from video_text_app.application.task_service import TaskService
 from video_text_app.config import AppSettings, SettingsStore, llm_runtime, resolve_llm_api_key
-from video_text_app.domain.constants import (
-    ATTACHMENT_EXTENSIONS,
-    FORMAT_LABELS,
-    MODE_LABELS,
-    VIDEO_EXTENSIONS,
-)
+from video_text_app.domain.constants import MODE_LABELS, VIDEO_EXTENSIONS
 from video_text_app.domain.errors import AppError
 from video_text_app.domain.states import OutputFormat
 from video_text_app.domain.validators import detect_platform, validate_http_url
 from video_text_app.infrastructure.llm.client import preset_for
 from video_text_app.ui.widgets.common import Card, make_badge, make_label, repolish
 from video_text_app.ui.widgets.flow_layout import FlowLayout
-from video_text_app.utils import human_bytes
 
 MODE_ITEMS = [
     ("自动判断（按说明）", None),
@@ -253,23 +245,32 @@ class SimpleTaskInputWidget(QWidget):
         # Clear existing chips
         while self.platform_chips.count():
             item = self.platform_chips.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
+            if item is None:
+                break
+            widget = item.widget()
+            if widget is not None:
+                widget.deleteLater()
 
         urls = self._urls()
         valid = 0
+        local = 0
         seen: set[str] = set()
 
-        for url in urls:
-            if url in seen:
+        for entry in urls:
+            if entry in seen:
                 continue
-            seen.add(url)
+            seen.add(entry)
+
+            if not entry.lower().startswith(("http://", "https://")):
+                if self._add_local_chip(entry):
+                    local += 1
+                continue
 
             try:
-                cleaned = validate_http_url(url)
+                cleaned = validate_http_url(entry)
             except AppError:
                 chip = make_badge("链接无效", "danger")
-                chip.setToolTip(url)
+                chip.setToolTip(entry)
                 self.platform_chips.addWidget(chip)
                 continue
 
@@ -292,22 +293,31 @@ class SimpleTaskInputWidget(QWidget):
 
         if not urls:
             self.platform_hint.setText("尚未输入链接")
-        elif valid:
-            self.platform_hint.setText(f"已识别 {valid} 个链接")
+        elif valid or local:
+            self.platform_hint.setText(f"已识别 {valid + local} 个视频源")
         else:
             self.platform_hint.setText("没有有效链接，请检查格式")
 
         self._update_state()
+
+    def _add_local_chip(self, path: str) -> bool:
+        candidate = Path(path).expanduser()
+        suffix = candidate.suffix.lower()
+        supported = suffix in VIDEO_EXTENSIONS
+        if supported:
+            chip = make_badge(f"本地 · {suffix.lstrip('.').upper()}", "success")
+        else:
+            chip = make_badge("文件类型不支持", "danger")
+        chip.setToolTip(str(candidate))
+        self.platform_chips.addWidget(chip)
+        return supported
 
     def _pick_local_files(self) -> None:
         from PySide6.QtWidgets import QFileDialog
 
         extensions = " ".join(f"*{ext}" for ext in VIDEO_EXTENSIONS)
         files, _ = QFileDialog.getOpenFileNames(
-            self,
-            "选择视频文件",
-            "",
-            f"视频文件 ({extensions});;所有文件 (*.*)"
+            self, "选择视频文件", "", f"视频文件 ({extensions});;所有文件 (*.*)"
         )
 
         if files:

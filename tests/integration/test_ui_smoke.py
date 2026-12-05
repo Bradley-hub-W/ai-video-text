@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from video_text_app.application.task_service import AppContext
-from video_text_app.ui.main_window import MainWindow
+from video_text_app.ui.main_window_simple import SimpleMainWindow
 from video_text_app.ui.pages.result_reader import ResultReaderDialog
 from video_text_app.ui.theme.theme import apply_initial_theme
 
@@ -19,43 +19,38 @@ def window(service, settings, paths, tmp_path, qtbot):
     context = AppContext(settings=settings, paths=paths, settings_store=store, service=service)
     app = QApplication.instance() or QApplication([])
     theme = apply_initial_theme(app, "light")
-    window = MainWindow(context, theme)
+    window = SimpleMainWindow(context, theme)
     qtbot.addWidget(window)
-    window.resize(1440, 900)
+    window.resize(1100, 900)
     window.show()
     qtbot.wait(50)
     return window, theme
 
 
-def test_main_window_pages(service, window, sample_video: Path, brief_txt: Path, qtbot) -> None:
+def test_simple_window_task_flow(service, window, sample_video: Path, qtbot) -> None:
     page, theme = window
-    task = service.create_task(
-        {
-            "local_video_paths": [str(sample_video)],
-            "attachment_paths": [str(brief_txt)],
-            "task_instruction": "提取登录、支付和退款",
-            "output_formats": ["markdown", "json"],
-            "options": {"output_mode": "custom"},
-        }
-    )
-    service.wait_for_task(task.task_id, timeout=90)
-    page.set_page(1)
-    page.tasks_page.refresh()
-    qtbot.wait(50)
-    assert page.tasks_page.table.rowCount() == 1
-    page.tasks_page.table.selectRow(0)
-    qtbot.wait(20)
-    assert page.tasks_page.result_button.isEnabled()
-
-    page.set_page(2)
-    page.library_page.refresh()
-    qtbot.wait(50)
-    assert len(page.library_page._cards) == 1
-
-    page.set_page(3)
-    page.set_page(4)
-    assert page.stack.currentIndex() == 4
     assert theme.resolved.name == "light"
+    assert not page.result_widget.isVisible()
+
+    page.input_widget.url_input.setPlainText(str(sample_video))
+    page.input_widget._refresh_platform_chips()
+    qtbot.wait(20)
+    assert page.input_widget.start_button.isEnabled()
+
+    page.input_widget._start_task()
+    qtbot.waitUntil(lambda: page.result_widget.open_button.isVisible(), timeout=90_000)
+    qtbot.wait(50)
+
+    assert page._current_task_id is not None
+    assert page.result_widget.progress_bar.value() == 100
+    assert page.result_widget.summary_label.isVisible()
+    assert page.result_widget.export_button.isVisible()
+    assert page.result_widget.status_badge.text() == "已完成"
+
+    page._reset_to_input()
+    qtbot.wait(20)
+    assert not page.result_widget.isVisible()
+    assert page.input_widget.url_input.toPlainText() == ""
 
 
 def test_reader_search_edit_and_compact(service, window, sample_video: Path, qtbot) -> None:

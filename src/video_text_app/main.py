@@ -88,9 +88,9 @@ def main(argv: list[str] | None = None) -> int:
         settings_store=store,
         service=service,
     )
-    from video_text_app.ui.main_window import MainWindow
+    from video_text_app.ui.main_window_simple import SimpleMainWindow
 
-    window = MainWindow(context, theme)
+    window = SimpleMainWindow(context, theme)
     window.show()
     code = app.exec()
     try:

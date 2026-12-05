@@ -50,6 +50,7 @@ STATUS_FILTERS = [
 PLATFORM_FILTERS = [
     ("全部平台", None),
     ("YouTube", Platform.YOUTUBE.value),
+    ("哔哩哔哩", Platform.BILIBILI.value),
     ("抖音", Platform.DOUYIN.value),
     ("快手", Platform.KUAISHOU.value),
     ("西瓜视频", Platform.XIGUA.value),

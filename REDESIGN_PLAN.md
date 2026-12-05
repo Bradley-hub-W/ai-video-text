@@ -22,8 +22,8 @@
 
 ## 待完成的改动
 
-### 3. 创建简化的结果显示组件
-- [ ] `src/video_text_app/ui/widgets/simple_task_result.py` - 创建新文件
+### 3. 创建简化的结果显示组件 ✅
+- [x] `src/video_text_app/ui/widgets/simple_task_result.py` - 创建新文件
   - 显示任务进度（进度条 + 阶段名称）
   - 显示任务状态（等待/处理中/完成/失败）
   - 任务完成后显示摘要和关键信息
@@ -33,14 +33,12 @@
     - "新建任务"（返回输入界面）
   - 监听 ProgressEvent 更新进度
 
-### 4. 修改 settings.py 适配对话框模式
-- [ ] `src/video_text_app/ui/pages/settings.py`
-  - 修改使其可以作为独立对话框使用
-  - 移除页面特定的布局约束
-  - 确保对话框关闭时正确保存设置
+### 4. 修改 settings.py 适配对话框模式 ✅
+- [x] 不改动 `settings.py` 内部逻辑；在 `main_window_simple.py` 中用 `QDialog` 包裹 `SettingsPage`，关闭时调用 `page.shutdown()`
+  - 避免修改现有页面，复用其保存/测试连接/主题信号
 
-### 5. 更新主入口文件
-- [ ] `src/video_text_app/main.py`
+### 5. 更新主入口文件 ✅
+- [x] `src/video_text_app/main.py`
   - 将 `from video_text_app.ui.main_window import MainWindow` 
   - 改为 `from video_text_app.ui.main_window_simple import SimpleMainWindow`
   - 将 `window = MainWindow(context, theme)` 
@@ -52,16 +50,19 @@
 - [ ] `src/video_text_app/ui/pages/library.py` - 添加 Bilibili 到 `PLATFORM_FILTERS`
 
 ### 7. 测试和验证
-- [ ] 启动应用，检查新 UI 是否正常显示
-- [ ] 测试创建任务流程
-- [ ] 测试 Bilibili 链接识别和下载
-- [ ] 测试 YouTube、抖音、快手、小红书链接
-- [ ] 测试本地视频文件
-- [ ] 测试任务进度显示
-- [ ] 测试结果查看和导出
-- [ ] 测试设置对话框
-- [ ] 测试主题切换
-- [ ] 验证 Skill/CLI 接口仍然正常工作（无需修改）
+- [x] 启动应用，检查新 UI 是否正常显示（offscreen smoke + 截图）
+- [x] 测试创建任务流程（本地视频，FakeEngine 全流程）
+- [x] 测试平台链接识别（YouTube / Bilibili / 抖音 chips）
+- [ ] 测试 Bilibili 真实链接下载（需要网络，本机手动验证）
+- [ ] 测试 YouTube、抖音、快手、小红书真实链接下载（需要网络，本机手动验证）
+- [x] 测试本地视频文件
+- [x] 测试任务进度显示（创建 → 完成 → 100%，摘要与操作按钮出现）
+- [x] 测试结果查看（ResultReaderDialog 在 smoke 中打开并截图）
+- [ ] 测试导出对话框（复用原组件，未在 smoke 中打开）
+- [ ] 测试设置对话框（QDialog 包裹，需手动点开确认保存）
+- [x] 测试主题切换（浅色/深色截图）
+- [x] 验证 Skill/CLI 接口仍然正常工作（pytest 108 通过）
+- [x] GUI 集成测试已切换到新窗口：`tests/integration/test_ui_smoke.py::test_simple_window_task_flow`
 
 ### 8. 清理旧文件（可选，完成测试后）
 如果确认新 UI 工作正常，可以备份或删除旧的 UI 文件：
@@ -201,10 +202,10 @@
 
 ## 下一步行动
 
-**立即需要完成的：**
-1. 创建 `simple_task_result.py` 文件
-2. 修改 `main.py` 切换到新窗口
-3. 测试基本流程
+**已完成：**
+1. ✅ 创建 `simple_task_result.py` 文件
+2. ✅ 修改 `main.py` 切换到新窗口
+3. ✅ 测试基本流程（ruff / mypy / pytest / offscreen smoke 全部通过）
 
 **后续可以做的：**
 1. 根据用户反馈微调 UI 样式

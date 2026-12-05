@@ -110,9 +110,9 @@ python scripts/smoke_core.py
 
 ```text
 ruff check src tests scripts  -> All checks passed
-ruff format --check          -> 100 files already formatted
-mypy src/video_text_app      -> Success: no issues found in 77 source files
-pytest -q                    -> 106 passed
+ruff format --check          -> 103 files already formatted
+mypy src/video_text_app      -> Success: no issues found in 80 source files
+pytest -q                    -> 108 passed
 ```
 
 打包冒烟（Windows onedir，PyInstaller 6.22.3，约 503 MB）：

@@ -2,25 +2,22 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
-from PySide6.QtCore import QSettings, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
+    QDialog,
     QFrame,
     QHBoxLayout,
     QMainWindow,
     QMessageBox,
     QPushButton,
     QScrollArea,
-    QSizePolicy,
-    QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
-from video_text_app import APP_DISPLAY_NAME, __version__
+from video_text_app import APP_DISPLAY_NAME
 from video_text_app.application.task_service import AppContext
 from video_text_app.domain.models import ProgressEvent
 from video_text_app.domain.states import TaskStatus
@@ -99,6 +96,7 @@ class SimpleMainWindow(QMainWindow):
 
         content_layout.addStretch(1)
         scroll.setWidget(content)
+        self._scroll_area = scroll
         root.addWidget(scroll, 1)
 
     def _build_top_bar(self) -> QFrame:
@@ -160,6 +158,9 @@ class SimpleMainWindow(QMainWindow):
         self.result_widget.set_task(task_id)
         self.result_widget.setVisible(True)
         self.show_toast("任务已创建，正在后台处理")
+        QTimer.singleShot(
+            0, lambda: self._scroll_area.ensureWidgetVisible(self.result_widget, 24, 24)
+        )
 
     def _on_progress(self, event: ProgressEvent) -> None:
         if self._current_task_id == event.task_id:
@@ -174,21 +175,29 @@ class SimpleMainWindow(QMainWindow):
         self.result_widget.clear()
         self.input_widget.clear_form()
         self.input_widget.focus_first()
+        self._scroll_area.verticalScrollBar().setValue(0)
 
     def _open_settings(self) -> None:
-        dialog = SettingsPage(
-            self.service, self.settings, self.context.settings_store, self.context.paths
-        )
+        dialog = QDialog(self)
         dialog.setWindowTitle("设置 · AI Video Text")
         dialog.setWindowModality(Qt.WindowModality.ApplicationModal)
-        dialog.theme_changed.connect(self._apply_theme)
-        dialog.settings_saved.connect(self._settings_saved)
-        dialog.toast.connect(self.show_toast)
+        dialog.resize(920, 720)
 
-        # Make it a dialog
-        dialog.setWindowFlags(Qt.WindowType.Dialog)
-        dialog.resize(900, 700)
-        dialog.exec()
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(0, 0, 0, 0)
+
+        page = SettingsPage(
+            self.service, self.settings, self.context.settings_store, self.context.paths
+        )
+        layout.addWidget(page)
+        page.theme_changed.connect(self._apply_theme)
+        page.settings_saved.connect(self._settings_saved)
+        page.toast.connect(self.show_toast)
+
+        try:
+            dialog.exec()
+        finally:
+            page.shutdown()
 
     def _settings_saved(self) -> None:
         self.input_widget.refresh_model_summary()
@@ -220,6 +229,7 @@ class SimpleMainWindow(QMainWindow):
     def _update_window_title(self) -> None:
         try:
             from video_text_app.domain.models import TaskFilter
+
             tasks = self.service.list_tasks(TaskFilter(limit=100))
             active = sum(1 for task in tasks if task.is_active)
         except Exception:
@@ -247,8 +257,8 @@ class SimpleMainWindow(QMainWindow):
 
     def _export_task(self, task_id: str) -> None:
         dialog = ExportDialog(self.service, task_id, self)
+        dialog.exported.connect(lambda paths: self.show_toast(f"已导出 {len(paths)} 个文件"))
         dialog.exec()
-        self.show_toast("导出完成")
 
     def show_toast(self, message: str) -> None:
         self.toast.show_message(message)
@@ -261,10 +271,7 @@ class SimpleMainWindow(QMainWindow):
             screen = QApplication.primaryScreen()
             if screen:
                 available = screen.availableGeometry()
-                self.resize(
-                    min(1100, available.width() - 80),
-                    min(820, available.height() - 80)
-                )
+                self.resize(min(1100, available.width() - 80), min(820, available.height() - 80))
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -274,6 +281,7 @@ class SimpleMainWindow(QMainWindow):
     def closeEvent(self, event: QCloseEvent) -> None:
         try:
             from video_text_app.domain.models import TaskFilter
+
             tasks = self.service.list_tasks(TaskFilter(limit=300))
             active = [task for task in tasks if task.is_active]
         except Exception:

@@ -44,6 +44,8 @@ def test_invalid_urls(url: str) -> None:
     [
         ("https://youtu.be/xyz", "youtube"),
         ("https://www.youtube.com/watch?v=xyz", "youtube"),
+        ("https://www.bilibili.com/video/BV1xx411c7mD", "bilibili"),
+        ("https://b23.tv/xyz", "bilibili"),
         ("https://v.douyin.com/xyz", "douyin"),
         ("https://www.kuaishou.com/short-video/1", "kuaishou"),
         ("https://www.ixigua.com/123", "xigua"),

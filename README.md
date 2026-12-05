@@ -7,7 +7,7 @@
 ## 核心能力
 
 - **一个任务组合多种输入**：公开视频链接、本地视频、附件与文字说明。
-- **平台适配器**：YouTube、抖音、快手、西瓜视频、小红书、直链与通用公开页面；遇到登录、验证码、DRM、地域限制时停止并说明原因，不绕过访问控制。
+- **平台适配器**：YouTube、哔哩哔哩（B站）、抖音、快手、西瓜视频、小红书、直链与通用公开页面；遇到登录、验证码、DRM、地域限制时停止并说明原因，不绕过访问控制。
 - **本地转写**：FFmpeg 音频提取/分片 + faster-whisper 独立进程；支持取消、超时、检查点与重试。
 - **可选云端分析模型**：本地规则引擎负责离线抽取；也可在设置中接入任意 OpenAI 兼容大模型（DeepSeek、OpenAI、通义千问、智谱 GLM、Ollama 等），用于真正的摘要、问答与要点归纳。可保存多条配置但同一时刻只用一条，API Key 用 Windows DPAPI 按当前用户加密保存在本机。
 - **附件关联**：TXT/MD/PDF/DOCX/JSON/CSV；保留页码、段落、行号、JSON 路径；关键词、问答、摘要、结构化笔记、脚本、对照分析。
@@ -17,7 +17,7 @@
 - **本地优先与隐私**：7 天保留、结构化脱敏日志、SSRF/路径/大小/时长/磁盘配额；云端分析默认关闭，只发送文本。
 - **自动化接口**：Python API、`video-text` CLI、可选 AI Skill，全部复用同一应用服务。
 
-![任务列表](docs/screenshots/tasks.png)
+![任务进度与结果入口](docs/screenshots/task-progress.png)
 
 ![结果阅读器](docs/screenshots/reader-light.png)
 
@@ -101,8 +101,24 @@ with VideoTextClient() as client:
 
 本机已用真实 `faster-whisper tiny` 模型对示例视频跑通完整任务：8 个阶段全部成功，生成 Markdown/JSON 与时间戳证据。首次模型下载较慢时，可在启动前设置 `HF_ENDPOINT=https://hf-mirror.com`。
 
+## 界面简化（v0.3）
+
+桌面端已从「侧边栏五页」改为单窗口流程：输入卡片 → 内联进度卡片 → 结果阅读器 / 导出。设置改为对话框；任务列表、结果库、帮助页暂不显示，但后端、CLI、Python API 和 AI Skill 保持不变。
+
+执行步骤与验收清单记录在 [REDESIGN_PLAN.md](REDESIGN_PLAN.md)。当前进度：
+
+- [x] 后端新增 Bilibili 适配器（域名识别、平台标签、下载适配器）
+- [x] 单窗口主界面与紧凑输入组件
+- [x] 内联进度 / 完成摘要 / 查看、导出、新建任务
+- [x] 设置页以对话框复用
+- [x] 主入口切换到新窗口
+- [x] ruff / mypy / pytest（108 通过）/ offscreen UI 冒烟通过
+- [ ] 真实平台链接手动验证（YouTube、B站、抖音、快手、小红书）
+- [ ] 旧 UI 文件清理（验证完成后执行）
+
 ## 设计文档
 
+- [界面重设计计划](REDESIGN_PLAN.md)
 - [总体架构](docs/architecture/overview.md)
 - [Design 设计系统](docs/design-system.md)
 - [用户指南](docs/user-guide/getting-started.md)
@@ -150,9 +166,9 @@ pytest -q
 
 ```text
 ruff:   All checks passed
-format: 100 files already formatted
-mypy:   Success: no issues found in 77 source files
-pytest: 106 passed
+format: 103 files already formatted
+mypy:   Success: no issues found in 80 source files
+pytest: 108 passed
 ```
 
 UI 截图可离线生成：
@@ -181,6 +197,8 @@ Windows 打包冒烟：`dist\ai-video-text\ai-video-text.exe --version`、`--tra
 - 导出路径对自动化调用默认受限；桌面/CLI 的显式用户选择才允许外部目录。
 
 ## 当前状态
+
+v0.3 将桌面端简化为单窗口流程，并新增 B站（哔哩哔哩）支持。
 
 v0.2 在 v0.1 的本地骨架上补齐了模型选择与 API 接入：
 

@@ -15,9 +15,8 @@ from video_text_app.application.task_service import AppContext, TaskService
 from video_text_app.config import AppSettings, SettingsStore
 from video_text_app.domain.models import AudioBundle, Transcript, TranscriptSegment
 from video_text_app.paths import build_paths
-from video_text_app.ui.main_window import MainWindow
+from video_text_app.ui.main_window_simple import SimpleMainWindow
 from video_text_app.ui.pages.result_reader import ResultReaderDialog
-from video_text_app.ui.pages.task_detail import TaskDetailDialog
 from video_text_app.ui.theme.theme import apply_initial_theme
 
 
@@ -147,49 +146,35 @@ def main() -> None:
         )
         theme = apply_initial_theme(app, "light")
         context = AppContext(settings=settings, paths=paths, settings_store=store, service=service)
-        window = MainWindow(context, theme)
-        window.resize(1440, 900)
+        window = SimpleMainWindow(context, theme)
+        window.resize(1100, 900)
         window.show()
         app.processEvents()
-        window.grab().save(str(output / "new-task-light.png"))
-        window.set_page(1)
-        window.tasks_page.refresh()
+        window.grab().save(str(output / "simple-input-light.png"))
+
+        window._current_task_id = finished.task_id
+        window.result_widget.set_task(finished.task_id)
+        window.result_widget.setVisible(True)
         app.processEvents()
-        window.grab().save(str(output / "tasks-light.png"))
-        window.set_page(2)
-        window.library_page.refresh()
+        window._scroll_area.verticalScrollBar().setValue(
+            window._scroll_area.verticalScrollBar().maximum()
+        )
         app.processEvents()
-        window.grab().save(str(output / "library-light.png"))
-        window.set_page(3)
-        app.processEvents()
-        window.grab().save(str(output / "settings-light.png"))
-        window.set_page(4)
-        app.processEvents()
-        window.grab().save(str(output / "help-light.png"))
-        detail = TaskDetailDialog(service, finished.task_id, window)
-        detail.resize(880, 780)
-        detail.show()
-        app.processEvents()
-        detail.grab().save(str(output / "task-detail-light.png"))
+        window.grab().save(str(output / "simple-result-light.png"))
+
         reader = ResultReaderDialog(service, finished.task_id, theme, window)
         reader.resize(1400, 880)
         reader.show()
         app.processEvents()
         reader.grab().save(str(output / "reader-light.png"))
+
         theme.apply("dark")
         app.processEvents()
+        window.grab().save(str(output / "simple-result-dark.png"))
         reader.grab().save(str(output / "reader-dark.png"))
-        window.set_page(3)
-        app.processEvents()
-        window.grab().save(str(output / "settings-dark.png"))
-        window.set_page(1)
-        window.tasks_page.refresh()
-        app.processEvents()
-        window.grab().save(str(output / "tasks-dark.png"))
-        app.processEvents()
+
         print("status", finished.status.value, "pending", pending.status.value)
         print("saved", sorted(path.name for path in output.glob("*.png")))
-        detail.close()
         reader.close()
         window.hide()
         service.shutdown(wait_seconds=1)

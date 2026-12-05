@@ -13,6 +13,7 @@ from video_text_app.infrastructure.adapters.ytdlp import map_ytdlp_error
 def test_registry_selects_platform_adapters(settings: AppSettings) -> None:
     registry = AdapterRegistry(settings)
     assert registry.for_url("https://youtu.be/abc").name == "youtube"
+    assert registry.for_url("https://www.bilibili.com/video/BV1xx411c7mD").name == "bilibili"
     assert registry.for_url("https://v.douyin.com/abc").name == "douyin"
     assert registry.for_url("https://www.kuaishou.com/short-video/1").name == "kuaishou"
     assert registry.for_url("https://www.ixigua.com/1").name == "xigua"
