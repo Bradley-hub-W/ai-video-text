@@ -1,4 +1,4 @@
-"""Simplified task input widget: compact form for video extraction."""
+"""Task input widget: compact form for video extraction."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ LANGUAGE_ITEMS = [
 ]
 
 
-class SimpleTaskInputWidget(QWidget):
+class TaskInputWidget(QWidget):
     task_created = Signal(str)
     settings_requested = Signal()
 

@@ -7,7 +7,7 @@
 
 | # | 标准 | 实现证据 | 状态 |
 |---|---|---|---|
-| 1 | 无需编程即可创建、查看、取消和导出任务 | `ui/pages/new_task.py`、`tasks.py`、`task_detail.py`、`result_reader.py`、`export_dialog.py`；`tests/integration/test_ui_smoke.py` | ✅ |
+| 1 | 无需编程即可创建、查看、取消和导出任务 | `ui/main_window.py`、`ui/widgets/task_input.py`、`ui/widgets/task_result.py`、`result_reader.py`、`export_dialog.py`；`tests/integration/test_ui_smoke.py` | ✅ |
 | 2 | 同一任务支持链接、本地视频、附件和文字说明组合 | `ExtractionRequest` + `NewTaskPage` + `ExtractionPipeline`；`test_local_pipeline_end_to_end` | ✅ |
 | 3 | 至少支持 YouTube、通用直链和本地视频；其他目标平台有独立适配器和明确状态 | `adapters/registry.py`、`YouTubeAdapter`、`DouyinAdapter`、`KuaishouAdapter`、`XiguaAdapter`、`XiaohongshuAdapter`、`GenericAdapter`、`DirectFileAdapter`；平台识别单元测试 | ✅ 代码路径；真实平台受网络/平台策略影响，未做 CI 真网测试 |
 | 4 | 至少解析 TXT、PDF、DOCX，并支持按关键词/说明关联片段 | `infrastructure/parsers/`、`application/analysis.py`；`test_parsers.py`、`test_analysis.py` | ✅ |

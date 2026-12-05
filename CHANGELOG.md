@@ -11,12 +11,12 @@
 ### Changed
 
 - 桌面入口从五页侧边栏切换为单窗口流程；主题切换与模型设置保持在顶部和输入卡片。
-- 平台筛选（旧页面）补充 B站。
+- 主窗口统一为 `MainWindow`，输入/结果组件整理为 `widgets/task_input.py` 与 `widgets/task_result.py`。
 
-### Removed (temporarily)
+### Removed
 
-- 桌面端暂不显示任务列表、结果库、帮助页、任务详情和附件选择；后端、CLI、Python API
-  与 AI Skill 能力不受影响。旧页面文件保留至真实平台验证完成后再清理。
+- 桌面端任务列表、结果库、帮助页、任务详情和附件选择；后端、CLI、Python API 与 AI Skill 能力不受影响。
+- 旧 UI 源码、过期截图与构建产物；这些内容可按需重新生成或从 git 历史恢复。
 
 ## [0.2.0] — 2026-11-01
 

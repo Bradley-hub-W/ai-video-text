@@ -6,7 +6,7 @@
 |---|---|---|
 | 单元 | 请求/URL/状态机、解析、分析、导出、配置、日志、主题对比度 | pytest；无网络、无模型 |
 | 集成 | 本地视频完整流水线、检查点、取消、编辑、导出、API/Skill | 生成 5 秒 fixture 视频 + 确定性 FakeEngine |
-| UI | 主导航、任务/结果/设置/帮助页、阅读器搜索/编辑/高亮/窄屏 | pytest-qt + `QT_QPA_PLATFORM=offscreen` |
+| UI | 主窗口任务流、设置对话框、阅读器搜索/编辑/高亮/窄屏 | pytest-qt + `QT_QPA_PLATFORM=offscreen` |
 | 平台 | URL 分类、适配器路由、错误映射 | mock/unit；真实平台测试允许失效 |
 | 打包 | 安装、升级、资源路径、卸载 | 目标 OS 手动验收（当前只有 Windows 环境） |
 
@@ -69,7 +69,7 @@ python scripts/smoke_core.py
 - SQLite 建表/迁移、任务/阶段/来源/片段/导出、保留期、中断标记。
 - 本地完整流水线（fixture + fake engine）、检查点复用、取消。
 - Python API、AI Skill 薄适配。
-- 主窗口页面、结果库、任务列表、阅读器搜索/编辑/重点/窄屏、主题。
+- 主窗口任务流、阅读器搜索/编辑/重点/窄屏、主题。
 - 日志脱敏、主题对比度、进程超时/取消、适配器错误映射、CLI 参数。
 - 云端分析器的片段引用、证据校验、坏 JSON/网络失败回退；DPAPI 密钥存取与清除；LLM 配置项。
 - 多条模型配置的增删切换、单选用、每配置独立 Key；旧单 Key 文件兼容；选填字段与格式回退。
@@ -94,8 +94,8 @@ python scripts/smoke_core.py
 ## 5. 手动验收清单
 
 1. 全新机器安装，启动 GUI；无 Python 控制台错误。
-2. 新建任务：URL + 本地视频 + TXT/PDF/DOCX 附件 + 说明可同时提交。
-3. 进度时间线：8 阶段状态、耗时、错误、取消/重试可见。
+2. 新建任务：链接或本地视频 + 说明 + 输出格式可同时提交；平台 chip 正确识别。
+3. 进度：状态徽标、当前阶段、百分比与完成摘要；失败原因可见。
 4. 结果阅读器：三栏、搜索、编辑、复制引用、时间戳定位、附件位置、导出。
 5. 失败路径：无效 URL、无音轨、损坏 PDF、平台限制、取消；错误有原因/下一步。
 6. 重启恢复：运行中任务被标记失败，重试复用检查点。
@@ -110,8 +110,8 @@ python scripts/smoke_core.py
 
 ```text
 ruff check src tests scripts  -> All checks passed
-ruff format --check          -> 103 files already formatted
-mypy src/video_text_app      -> Success: no issues found in 80 source files
+ruff format --check          -> 97 files already formatted
+mypy src/video_text_app      -> Success: no issues found in 74 source files
 pytest -q                    -> 108 passed
 ```
 

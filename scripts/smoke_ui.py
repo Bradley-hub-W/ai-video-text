@@ -15,7 +15,7 @@ from video_text_app.application.task_service import AppContext, TaskService
 from video_text_app.config import AppSettings, SettingsStore
 from video_text_app.domain.models import AudioBundle, Transcript, TranscriptSegment
 from video_text_app.paths import build_paths
-from video_text_app.ui.main_window_simple import SimpleMainWindow
+from video_text_app.ui.main_window import MainWindow
 from video_text_app.ui.pages.result_reader import ResultReaderDialog
 from video_text_app.ui.theme.theme import apply_initial_theme
 
@@ -146,11 +146,11 @@ def main() -> None:
         )
         theme = apply_initial_theme(app, "light")
         context = AppContext(settings=settings, paths=paths, settings_store=store, service=service)
-        window = SimpleMainWindow(context, theme)
+        window = MainWindow(context, theme)
         window.resize(1100, 900)
         window.show()
         app.processEvents()
-        window.grab().save(str(output / "simple-input-light.png"))
+        window.grab().save(str(output / "task-input-light.png"))
 
         window._current_task_id = finished.task_id
         window.result_widget.set_task(finished.task_id)
@@ -160,7 +160,7 @@ def main() -> None:
             window._scroll_area.verticalScrollBar().maximum()
         )
         app.processEvents()
-        window.grab().save(str(output / "simple-result-light.png"))
+        window.grab().save(str(output / "task-result-light.png"))
 
         reader = ResultReaderDialog(service, finished.task_id, theme, window)
         reader.resize(1400, 880)
@@ -170,7 +170,7 @@ def main() -> None:
 
         theme.apply("dark")
         app.processEvents()
-        window.grab().save(str(output / "simple-result-dark.png"))
+        window.grab().save(str(output / "task-result-dark.png"))
         reader.grab().save(str(output / "reader-dark.png"))
 
         print("status", finished.status.value, "pending", pending.status.value)

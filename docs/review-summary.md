@@ -2,7 +2,7 @@
 
 - 任务：按需求规格设计并实现 `ai-video-text` 本地优先桌面应用。
 - 结论：**通过（MVP 基线）**。核心闭环、证据链、导出、取消/重试、UI 与自动化接口均有测试或 smoke 证据；已知限制已在 README/验收对照中披露。
-- 审查工具：Ruff、mypy、pytest、`scripts/smoke_core.py`、`scripts/smoke_ui.py`、PyInstaller 启动冒烟。完整工具报告见 `docs/auto-review-report.md`。
+- 审查工具：Ruff、mypy、pytest、`scripts/smoke_core.py`、`scripts/smoke_ui.py`、PyInstaller 启动冒烟。
 
 ## 改了什么
 
@@ -12,7 +12,7 @@
 | 输入/下载 | 本地视频、直链、YouTube/抖音/快手/西瓜/小红书适配器、SSRF/大小/时长/配额 |
 | 媒体与转写 | FFmpeg 音频分片/归一化、faster-whisper 独立进程、超时/取消 |
 | 附件与证据 | TXT/MD/PDF/DOCX/JSON/CSV；位置保留；关键词/问答/摘要/脚本/对照；证据完整性强校验 |
-| 桌面 UI | 新建任务、任务列表（含日期筛选）、结果库、设置、帮助、任务详情、三栏阅读器、主题与窄屏 |
+| 桌面 UI | 单窗口任务流（输入 → 内联进度 → 结果）、设置对话框、三栏阅读器、主题与窄屏 |
 | 输出 | JSON/Markdown/TXT/SRT/VTT/DOCX、自动导出、手动重导出、导出路径分级授权 |
 | 接口 | Python API、CLI、AI Skill 薄适配；全部复用应用层 |
 | 交付 | README、架构、Design、用户指南、API、测试、验收对照、ADR、打包、CI、许可证清单、截图 |
@@ -22,10 +22,10 @@
 ### 自动化测试
 
 ```text
-pytest -q                    -> 106 passed
+pytest -q                    -> 108 passed
 ruff check src tests scripts -> All checks passed
-ruff format --check          -> 100 files already formatted
-mypy src/video_text_app      -> Success: no issues found in 77 source files
+ruff format --check          -> 97 files already formatted
+mypy src/video_text_app      -> Success: no issues found in 74 source files
 uv lock --check              -> consistent
 ```
 
@@ -37,7 +37,7 @@ uv lock --check              -> consistent
 - 本地完整流水线、多视频、取消、重试复用转写检查点、编辑与重点标记。
 - 六种导出、外部目录授权、数据库迁移/保留期/中断标记。
 - API/Skill、CLI 参数、进程超时/取消、主题对比度、日志脱敏。
-- 主窗口页面、结果库、阅读器搜索/编辑/窄屏。
+- 主窗口任务流、阅读器搜索/编辑/窄屏。
 
 ### 修复闭环（复现 → 修复 → 重跑）
 
@@ -56,7 +56,7 @@ scripts/smoke_core.py
   Script completed successfully, no errors.
 
 scripts/smoke_ui.py
-  Screenshots for new task, tasks, library, settings, help, task detail, reader light/dark
+  Screenshots for main window input/result and reader light/dark
   Script completed successfully, no errors.
 
 PyInstaller Windows onedir
@@ -75,7 +75,7 @@ PyInstaller Windows onedir
 - 取消中的 FFmpeg/转写子进程、重试时转写检查点复用、多视频部分失败逻辑。
 - 空转写/无语音、搜索无结果、编辑为空回退、关闭/删除任务。
 - 导出外部目录默认拒绝、显式授权通过；文件名路径分隔符清洗。
-- 亮/暗主题文本、按钮、状态色对比度；窄屏阅读器与主导航。
+- 亮/暗主题文本、按钮、状态色对比度；窄屏阅读器与主窗口。
 
 ## 已知限制
 

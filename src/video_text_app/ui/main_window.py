@@ -1,4 +1,4 @@
-"""Simplified main window: single-page design with inline task creation and results."""
+"""Main window: single-page design with inline task creation and results."""
 
 from __future__ import annotations
 
@@ -28,12 +28,12 @@ from video_text_app.ui.pages.settings import SettingsPage
 from video_text_app.ui.theme.icons import app_icon
 from video_text_app.ui.theme.theme import ThemeManager
 from video_text_app.ui.widgets.common import Toast, make_label
-from video_text_app.ui.widgets.simple_task_input import SimpleTaskInputWidget
-from video_text_app.ui.widgets.simple_task_result import SimpleTaskResultWidget
+from video_text_app.ui.widgets.task_input import TaskInputWidget
+from video_text_app.ui.widgets.task_result import TaskResultWidget
 
 
-class SimpleMainWindow(QMainWindow):
-    """Simplified single-window UI: input at top, results below."""
+class MainWindow(QMainWindow):
+    """Single-window UI: input at top, results below."""
 
     def __init__(self, context: AppContext, theme: ThemeManager) -> None:
         super().__init__()
@@ -84,13 +84,13 @@ class SimpleMainWindow(QMainWindow):
         content_layout.setSpacing(18)
 
         # Input widget
-        self.input_widget = SimpleTaskInputWidget(
+        self.input_widget = TaskInputWidget(
             self.service, self.settings, self.context.settings_store
         )
         content_layout.addWidget(self.input_widget)
 
         # Result widget (initially hidden)
-        self.result_widget = SimpleTaskResultWidget(self.service, self.theme_manager)
+        self.result_widget = TaskResultWidget(self.service, self.theme_manager)
         self.result_widget.setVisible(False)
         content_layout.addWidget(self.result_widget)
 

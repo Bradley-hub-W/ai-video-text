@@ -101,9 +101,9 @@ with VideoTextClient() as client:
 
 本机已用真实 `faster-whisper tiny` 模型对示例视频跑通完整任务：8 个阶段全部成功，生成 Markdown/JSON 与时间戳证据。首次模型下载较慢时，可在启动前设置 `HF_ENDPOINT=https://hf-mirror.com`。
 
-## 界面简化（v0.3）
+## 单窗口界面（v0.3）
 
-桌面端已从「侧边栏五页」改为单窗口流程：输入卡片 → 内联进度卡片 → 结果阅读器 / 导出。设置改为对话框；任务列表、结果库、帮助页暂不显示，但后端、CLI、Python API 和 AI Skill 保持不变。
+桌面端已从「侧边栏五页」改为单窗口流程：输入卡片 → 内联进度卡片 → 结果阅读器 / 导出。设置改为对话框；任务列表、结果库、帮助页与任务详情对话框已删除，后端、CLI、Python API 和 AI Skill 保持不变。
 
 执行步骤与验收清单记录在 [REDESIGN_PLAN.md](REDESIGN_PLAN.md)。当前进度：
 
@@ -112,9 +112,9 @@ with VideoTextClient() as client:
 - [x] 内联进度 / 完成摘要 / 查看、导出、新建任务
 - [x] 设置页以对话框复用
 - [x] 主入口切换到新窗口
-- [x] ruff / mypy / pytest（108 通过）/ offscreen UI 冒烟通过
+- [x] ruff / mypy / pytest / offscreen UI 冒烟通过
+- [x] 旧 UI 文件、过期截图、构建产物清理
 - [ ] 真实平台链接手动验证（YouTube、B站、抖音、快手、小红书）
-- [ ] 旧 UI 文件清理（验证完成后执行）
 
 ## 设计文档
 
@@ -166,8 +166,8 @@ pytest -q
 
 ```text
 ruff:   All checks passed
-format: 103 files already formatted
-mypy:   Success: no issues found in 80 source files
+format: 97 files already formatted
+mypy:   Success: no issues found in 74 source files
 pytest: 108 passed
 ```
 

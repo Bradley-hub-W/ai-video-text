@@ -1,4 +1,4 @@
-"""Simplified result widget: inline progress, completion summary and actions."""
+"""Task result widget: inline progress, completion summary and actions."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from video_text_app.utils import format_clock
 _TERMINAL_STATUSES = {TaskStatus.COMPLETED, TaskStatus.FAILED, TaskStatus.CANCELLED}
 
 
-class SimpleTaskResultWidget(QWidget):
+class TaskResultWidget(QWidget):
     """Shows progress for the current task and exposes result actions."""
 
     result_view_requested = Signal(str)

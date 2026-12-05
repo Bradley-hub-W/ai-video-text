@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from video_text_app.application.task_service import AppContext
-from video_text_app.ui.main_window_simple import SimpleMainWindow
+from video_text_app.ui.main_window import MainWindow
 from video_text_app.ui.pages.result_reader import ResultReaderDialog
 from video_text_app.ui.theme.theme import apply_initial_theme
 
@@ -19,7 +19,7 @@ def window(service, settings, paths, tmp_path, qtbot):
     context = AppContext(settings=settings, paths=paths, settings_store=store, service=service)
     app = QApplication.instance() or QApplication([])
     theme = apply_initial_theme(app, "light")
-    window = SimpleMainWindow(context, theme)
+    window = MainWindow(context, theme)
     qtbot.addWidget(window)
     window.resize(1100, 900)
     window.show()
@@ -27,7 +27,7 @@ def window(service, settings, paths, tmp_path, qtbot):
     return window, theme
 
 
-def test_simple_window_task_flow(service, window, sample_video: Path, qtbot) -> None:
+def test_window_task_flow(service, window, sample_video: Path, qtbot) -> None:
     page, theme = window
     assert theme.resolved.name == "light"
     assert not page.result_widget.isVisible()
